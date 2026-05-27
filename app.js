@@ -1,0 +1,99 @@
+// const express = require("express");
+// const path = require("path");
+// const app = express();
+// const http = require("http");
+
+// const socketio = require("socket.io");
+// const server = http.createServer(app);
+// const io = socketio(server);
+
+// app.set("view engine", "ejs");
+// app.set(express.static(path.join(__dirname, "public")));
+
+// io.on("connection", function (socket) {
+//   console.log("connected");
+// })
+
+// app.get("/", function (req , res) {
+//   res.render("index");
+// });
+
+// app.listen(3000);
+
+
+// const express = require("express");
+// const path = require("path");
+// const app = express();
+// const http = require("http");
+
+// const socketio = require("socket.io");
+
+// const server = http.createServer(app);
+// const io = socketio(server);
+
+// app.set("view engine", "ejs");
+
+// app.use(express.static(path.join(__dirname, "public")));
+
+// io.on("connection", function (socket) {
+//   socket.on("send-location", function (data) {
+//     io.emit("receive-location", {id: socket.id, ...data });
+//   });
+//   socket.on("disvonnect", function(){
+//     io.emit("user-disconnected", socket.id);
+//   })
+// });
+
+// app.get("/", function (req, res) {
+//   res.render("index");
+// });
+
+// server.listen(3000, () => {
+//   console.log("Server running on port 3000");
+// });
+
+
+const express = require("express");
+const path = require("path");
+const app = express();
+const http = require("http");
+
+const socketio = require("socket.io");
+
+const server = http.createServer(app);
+const io = socketio(server);
+
+app.set("view engine", "ejs");
+
+app.use(express.static(path.join(__dirname, "public")));
+
+io.on("connection", function (socket) {
+
+  console.log("User Connected:", socket.id);
+
+  socket.on("send-location", function (data) {
+
+    io.emit("receive-location", {
+      id: socket.id,
+      ...data
+    });
+
+  });
+
+  socket.on("disconnect", function () {
+
+    console.log("User Disconnected:", socket.id);
+
+    io.emit("user-disconnected", socket.id);
+
+  });
+
+});
+
+app.get("/", function (req, res) {
+  res.render("index");
+});
+
+server.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
